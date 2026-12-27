@@ -1,0 +1,12 @@
+# rebuilt by run_all.sh
+results/*.npz
+results/log/
+media/raw/
+media/frames/
+__pycache__/
+report/*.aux
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
+report/report.pdf

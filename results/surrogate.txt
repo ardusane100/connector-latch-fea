@@ -1,0 +1,4 @@
+80 designs, best [ 1.337  0.4    0.8   25.416 65.   ] [4.88800e+00 5.53140e+00 1.52000e-02 4.08127e+01] start [6.25890e+00 5.53140e+00 2.55000e-02 7.01965e+01]
+insertion  leave-one-out error 0.45 % (rms), R2 0.9999
+pull-out   leave-one-out error 0.46 % (rms), R2 0.9999
+strain     leave-one-out error 0.39 % (rms), R2 0.9997

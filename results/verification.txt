@@ -1,0 +1,13 @@
+Q8: mesh volume / exact volume                                                 1.000000
+Q8: patch test, force at inner nodes / largest force                           1.5e-14
+Q8: patch test, scatter of the uniform stress                                  2.9e-13
+Q8: rigid rotation by 40 deg, largest nodal force (N)                          9.1e-10
+Q8: tangent against finite differences, with sliding contact at 24 points      3.5e-09
+HEX20: mesh volume / exact volume                                              1.000000
+HEX20: patch test, force at inner nodes / largest force                        1.0e-14
+HEX20: patch test, scatter of the uniform stress                               4.6e-13
+HEX20: rigid rotation by 40 deg, largest nodal force (N)                       2.0e-10
+HEX20: tangent against finite differences, with sliding contact at 144 points  7.5e-09
+Q8, nu = 0.38: bending of the uniform beam, FE / beam theory                   1.0002
+HEX20, nu = 0.00: bending of the uniform beam, FE / beam theory                1.0001
+HEX20, nu = 0.38: bending of the uniform beam, FE / beam theory                0.9678

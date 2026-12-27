@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you refer to this work, please cite it as below."
+title: "Connector latch: finite element analysis and shape optimisation"
+authors:
+  - family-names: Dusane
+    given-names: Ajinkya Rajendra
+    website: "https://ajinkyadusane.com"
+repository-code: "https://github.com/ardusane100/connector-latch-fea"
+url: "https://ajinkyadusane.com"
+date-released: 2026-12-27
+keywords:
+  - finite element analysis
+  - snap-fit
+  - connector latch
+  - contact mechanics
+  - shape optimisation
+  - Kriging
+  - efficient global optimization

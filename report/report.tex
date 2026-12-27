@@ -1,0 +1,195 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{stix2}
+\usepackage[a4paper,left=21mm,right=21mm,top=17mm,bottom=19mm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,xcolor,caption,fancyhdr,microtype,enumitem,titlesec,tabularx}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Finite element analysis and shape optimisation of a connector latch},pdfauthor={Ajinkya R. Dusane}}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=4pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{11pt plus 2pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt}{3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt}\emergencystretch=2em
+\setlist[itemize]{leftmargin=14pt,itemsep=2pt,topsep=2pt,parsep=0pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small A. R. Dusane}\fancyfoot[C]{\small Connector latch: analysis and shape optimisation}\fancyfoot[R]{\small\thepage}
+\renewcommand{\topfraction}{.95}\renewcommand{\bottomfraction}{.9}\renewcommand{\textfraction}{.05}\renewcommand{\floatpagefraction}{.8}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Finite element analysis and shape optimisation\\[2pt] of a connector latch\par}\vspace{7pt}
+{\large Dr. Ajinkya Rajendra Dusane\par}\vspace{2pt}
+{\small Pune, India \quad \href{https://ajinkyadusane.com}{ajinkyadusane.com} \quad \href{https://github.com/ardusane100/connector-latch-fea}{github.com/ardusane100/connector-latch-fea}\par}\vspace{1pt}{\small December 2026\par}
+\end{center}
+\begin{center}\begin{minipage}{.93\linewidth}\small\textbf{Abstract.}
+A connector latch has to bend during mating and hold the connector afterwards. The two needs work against each other, because a stiffer latch holds better but is strained more. This study computes the full mating cycle of a polybutylene terephthalate (PBT) latch with large displacements and frictional contact, in 2D and with 20-node hexahedra in 3D. A convergence study quantifies the mesh error. The latch shape is then optimised with a Kriging-based algorithm. The optimised latch keeps the pull-out force, the length and the width of the starting design. Its largest strain is 40\,\% lower and its insertion force 19\,\% lower. The largest stress in the beam falls from 72 to 42\,MPa, from above to below the yield stress of a typical unfilled PBT (53\,MPa).\end{minipage}\end{center}
+
+\section{Problem and objective}
+The latch is a cantilever with a hook at its end (Fig.~\ref{fig:geometry}). During mating, the catch of the opposite housing slides up the lead-in face, pushes the hook down and lets it snap back behind the catch. During pull-out, the catch acts on the return face. The latch deflects by the hook height minus the clearance, 0.9\,mm in both directions, whatever its shape is. The strain at the root therefore depends on how evenly the beam bends.
+
+The objective is the lowest possible strain in the beam for the same function:
+\begin{equation}\label{eq:opt}
+\begin{aligned}
+\min_{\mathbf x}\;& \varepsilon_{\max}(\mathbf x), \qquad \mathbf x=(h_0,\tau,r,\alpha,\beta)\\
+\text{subject to}\;& F_{\text{out}}(\mathbf x)\ge F_{\text{out}}^{\text{start}},\quad F_{\text{in}}(\mathbf x)\le F_{\text{in}}^{\text{start}},\quad L_{\text{hook}}(\mathbf x)\le L_{\text{hook}}^{\text{start}} .
+\end{aligned}
+\end{equation}
+Here $\varepsilon_{\max}$ is the largest principal strain in the beam during the whole cycle, $F_{\text{in}}$ and $F_{\text{out}}$ are the peak insertion and pull-out forces, and $L_{\text{hook}}$ is the length of the hook. The five shape variables are the root thickness $h_0$, the thickness ratio $\tau$ between hook end and root, the fillet radius $r$, the lead-in angle $\alpha$ and the return angle $\beta$. Beam length (8\,mm), width (4\,mm) and hook height (1\,mm) are fixed by the connector. The geometry is generic and was chosen for this study.
+
+\begin{figure}[!htb]\centering\includegraphics[width=.72\linewidth]{../figs/geometry.pdf}
+\caption{Starting design and optimised design, drawn to scale. Both have the same beam length, width and hook height.}\label{fig:geometry}\end{figure}
+
+\FloatBarrier
+\section{Finite element model}
+\textbf{Kinematics and material.} The formulation is total Lagrangian with large displacements and rotations. The second Piola--Kirchhoff stress depends linearly on the Green strain, with $E=2600$\,MPa and $\nu=0.38$. These are representative values for unfilled PBT at room temperature.
+
+\textbf{Elements.} The 3D model has 20-node hexahedra with $2\times2\times2$ Gauss points. Half of the width is modelled with a symmetry plane. The 2D model has 8-node plane-stress quadrilaterals with $2\times2$ points and uses the same in-plane mesh. The 2D model is used for the many runs of the optimisation, the 3D model for the final designs. The mesh is block-structured and graded towards the fillets and the surfaces (Fig.~\ref{fig:mesh}).
+
+\textbf{Contact.} The catch is a rigid block with an edge radius of 0.2\,mm. The contact is enforced with a penalty at 12 points along each 2D element edge and at $12\times3$ points on each hexahedron face. Friction follows Coulomb's law with a coefficient of 0.25 and is integrated with a return mapping.
+
+\textbf{Solution.} The catch moves in steps of at most 0.05\,mm, or 0.15\,mm while it slides at constant force. Near a force peak the step is reduced to 0.006\,mm, because the force drops sharply when the catch passes a corner of the hook. Each step is solved with Newton iterations and the exact tangent of elements and contact. The wall is fixed 2\,mm behind the latch root.
+
+\begin{figure}[!htb]\centering\includegraphics[width=.66\linewidth]{../figs/raw/mesh_optimum.png}
+\caption{Finite element mesh of the optimised design: 2322 hexahedra and 12574 nodes for half of the width, mirrored for display.}\label{fig:mesh}\end{figure}
+
+\section{Verification and mesh convergence}
+Table~\ref{tab:verify} lists the checks of the code. The patch test, the rigid rotation and the tangent are met to rounding accuracy or close to it. The energy balance closes over the whole cycle, including friction. In 3D the uniform beam is 3\,\% stiffer than beam theory when $\nu=0.38$, because the wall restrains the sideways contraction of the wide beam. The difference vanishes for $\nu=0$.
+
+\begin{table}[!htb]\centering\small\caption{Verification of the finite element code.}\label{tab:verify}
+\begin{tabular}{@{}lcc@{}}\toprule Check & 2D & 3D\\\midrule
+Mesh volume divided by exact volume & 1.000000 & 1.000000\\
+Patch test on the graded mesh: relative force at inner nodes & $1.5\times10^{-14}$ & $1.0\times10^{-14}$\\
+Patch test: relative scatter of the uniform stress & $2.9\times10^{-13}$ & $4.6\times10^{-13}$\\
+Rigid rotation by $40^\circ$: largest nodal force (N) & $9.1\times10^{-10}$ & $2.0\times10^{-10}$\\
+Tangent with sliding contact against finite differences: relative error & $3.5\times10^{-9}$ & $7.5\times10^{-9}$\\
+Bending of the uniform beam divided by beam theory, $\nu=0$ & -- & 1.0001\\
+Bending of the uniform beam divided by beam theory, $\nu=0.38$ & 1.0002 & 0.9678\\
+Energy balance over the full cycle: error relative to the external work & 0.01\,\% & 0.24\,\%\\
+\bottomrule\end{tabular}\end{table}
+
+The mesh was refined systematically, with all edge divisions multiplied by 1, 2, 3, 4 and 6 in 2D and by 1, 2 and 3 in 3D. Figure~\ref{fig:conv} and Table~\ref{tab:conv} show the starting design, which is the harder case because of its small fillet. The grid convergence index (GCI) of Roache~\cite{roache} gives the numerical uncertainty, with a safety factor of 1.25.
+
+In 2D the strain and the stress converge with an observed order of 2.2 and 2.1, close to the theoretical order of 2. The GCI of the finest mesh is 0.6\,\% for the strain and 0.7\,\% for the stress. The forces change by less than 0.4\,\% from level 2 on. Level 3 was chosen for all further runs. Its strain is 1.8\,\% below the extrapolated value. The 3D model at level 3 gives 3.8\,\% higher forces than the 2D model and a strain within 1.3\,\%.
+
+\begin{figure}[!htb]\centering\includegraphics[width=\linewidth]{../figs/convergence.pdf}
+\caption{Mesh convergence for the starting design. The element size is relative to the coarsest mesh.}\label{fig:conv}\end{figure}
+
+\begin{table}[!htb]\centering\small\caption{Mesh convergence of the starting design. Level is the multiplier of all edge divisions.}\label{tab:conv}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule Model & Level & Elements & $F_{\text{in}}$ (N) & $F_{\text{out}}$ (N) & $\varepsilon_{\max}$ (\%) & Stress (MPa)\\\midrule
+2D & 1 & 86 & 6.30 & 5.56 & 2.02 & 54.4\\
+ & 2 & 344 & 6.23 & 5.55 & 2.49 & 68.0\\
+ & 3 & 774 & 6.26 & 5.53 & 2.55 & 70.2\\
+ & 4 & 1376 & 6.24 & 5.54 & 2.58 & 70.9\\
+ & 6 & 3096 & 6.23 & 5.54 & 2.59 & 71.4\\
+\multicolumn{5}{@{}l}{\quad extrapolated to zero element size} & 2.60 & 71.8\\
+\multicolumn{5}{@{}l}{\quad GCI of the finest mesh} & 0.6\,\% & 0.7\,\%\\\midrule
+3D & 1 & 86 & 6.56 & 5.74 & 2.17 & 58.2\\
+ & 2 & 688 & 6.51 & 5.74 & 2.52 & 69.2\\
+ & 3 & 2322 & 6.52 & 5.72 & 2.59 & 71.7\\
+\multicolumn{5}{@{}l}{\quad extrapolated to zero element size} & 2.65 & 74.2\\
+\multicolumn{5}{@{}l}{\quad GCI of the finest mesh} & 3.0\,\% & 4.4\,\%\\
+\bottomrule\end{tabular}\end{table}
+
+\textbf{Hand calculation.} The snap-fit design guide of Bayer~\cite{bayer} gives $\varepsilon=\tfrac32\,h\,y/l^2$ for a uniform beam, $P=\tfrac{bh^2}{6}\,E\varepsilon/l$ for the bending force and $W=P\,(\mu+\tan\alpha)/(1-\mu\tan\alpha)$ for the mating force. With $y=0.9$\,mm and $l=8.84$\,mm, the distance from the root to the hook edge, it predicts a mating force of 5.7\,N. The finite element value is 6.5\,N. The formula gives a strain of 2.07\,\%, against 2.59\,\% in the model. The difference comes from the strain concentration at the fillet, which the formula does not contain.
+
+\FloatBarrier
+\section{Optimisation method}
+One mating cycle is expensive and its peak forces carry small numerical noise, so gradient methods are not a good choice. Efficient Global Optimization (EGO)~\cite{jones} is made for this case. It builds a statistical model of the response and spends each new finite element run where an improvement is most likely.
+\begin{enumerate}[leftmargin=16pt,itemsep=2pt,topsep=2pt,parsep=0pt]
+\item \textbf{Sampling.} A Latin hypercube~\cite{mckay} of 48 points covers the five variables. The 39 points that fit the hook length are analysed, together with the starting design.
+\item \textbf{Surrogate.} One Kriging model with a Mat\'ern 5/2 kernel and one length scale per variable is fitted to the logarithm of $\varepsilon_{\max}$, $F_{\text{in}}$ and $F_{\text{out}}$ by maximum likelihood.
+\item \textbf{Infill.} New designs maximise the expected improvement multiplied by the probability that both force limits are met. Batches of five designs are chosen with the Kriging believer rule~\cite{ginsbourger}, so five analyses run in parallel.
+\item \textbf{Stop.} The search ends after eight batches. The best design is rounded to drawing dimensions and analysed again.
+\end{enumerate}
+The ranges are $0.8\le h_0\le1.6$\,mm, $0.4\le\tau\le1$, $0.2\le r\le0.8$\,mm, $22\le\alpha\le40^\circ$ and $45\le\beta\le65^\circ$. In a leave-one-out test the surrogates predict unseen designs with a root-mean-square error of 0.4\,\% for the strain, 0.5\,\% for the insertion force and 0.5\,\% for the pull-out force.
+
+\section{Results}
+\subsection{Optimised design}
+Figure~\ref{fig:hist}a shows all 80 analysed designs. The search found the best region in its first batch, and the later batches returned to the same design. I take this as convergence. Table~\ref{tab:main} compares the two designs, with the optimum rounded to 0.05\,mm and $1^\circ$.
+
+The optimum uses three effects. The strong taper spreads the bending along the beam. The large fillet removes the strain concentration at the root. The steeper return face raises the pull-out force, so the beam does not need to be stiffer. The flatter lead-in face lowers the insertion force and uses the hook length that the steeper return face sets free.
+
+The new shape needs some more room at the wall. The root is 0.15\,mm thicker, and the fillets reach 0.8\,mm above and below the beam.
+
+Three variables end at the limit of their range: the taper, the fillet radius and the return angle. The optimum is therefore set by the limits that I chose for moulding and release, not by the algorithm. A return angle above $65^\circ$ was not allowed, because the latch approaches self-locking at $90^\circ-\arctan\mu=76^\circ$.
+
+Figure~\ref{fig:hist}b gives the trade-off between strain and holding force. A pull-out force of 4.0\,N needs a strain of at least 1.35\,\%, and 8.0\,N needs 1.92\,\%. Finite element runs at the marked points agree with the Kriging prediction of the strain within 1.0\,\%. Above 7\,N the limit on the insertion force becomes active, and the strain rises faster.
+
+\begin{table}[!htb]\centering\small\caption{Starting and optimised design. All forces, strains and stresses come from the 3D model.}\label{tab:main}
+\begin{tabular}{@{}lrrr@{}}\toprule & Starting & Optimised & Change\\\midrule
+Root thickness $h_0$ (mm) & 1.20 & 1.35 & \\
+Thickness at the hook $\tau h_0$ (mm) & 1.20 & 0.54 & \\
+Fillet radius $r$ (mm) & 0.30 & 0.80 & \\
+Lead-in angle $\alpha$ ($^\circ$) & 30 & 26 & \\
+Return angle $\beta$ ($^\circ$) & 50 & 65 & \\
+Hook length (mm) & 2.87 & 2.82 & \\\midrule
+Peak insertion force (N) & 6.5 & 5.3 & $-$19\,\%\\
+Peak pull-out force (N) & 5.7 & 5.9 & $+$3\,\%\\
+Largest principal strain in the beam (\%) & 2.59 & 1.56 & $-$40\,\%\\
+Largest von Mises stress in the beam (MPa) & 71.7 & 42.1 & $-$41\,\%\\
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[!htb]\centering\includegraphics[width=\linewidth]{../figs/history.pdf}
+\caption{Optimisation. (a) Strain of all analysed designs in the order of the runs. (b) Strain against pull-out force for the same designs, with the least strain that can be reached for a given pull-out force.}\label{fig:hist}\end{figure}
+
+\FloatBarrier
+\subsection{Stress field}
+Figures~\ref{fig:s0} and~\ref{fig:s1} show the von Mises stress at the moment of highest beam stress, with the same scale. In the starting design the stress peaks at the fillet and falls quickly along the beam, so most of the material carries little load. In the optimised design the taper keeps the surface stress nearly constant over a long part of the beam. Figure~\ref{fig:root} compares the roots. The highest value in the beam is 72\,MPa for the starting design and 42\,MPa for the optimised design.
+
+\begin{figure}[!htb]\centering\begin{tabular}{@{}c@{}c@{}}\includegraphics[width=.74\linewidth]{../figs/raw/bent_start.png}&\raisebox{3mm}{\includegraphics[height=58mm]{../figs/bar.pdf}}\end{tabular}
+\caption{Starting design: von Mises stress on the deformed mesh at the highest beam stress. True scale.}\label{fig:s0}\end{figure}
+\begin{figure}[!htb]\centering\begin{tabular}{@{}c@{}c@{}}\includegraphics[width=.74\linewidth]{../figs/raw/bent_optimum.png}&\raisebox{3mm}{\includegraphics[height=58mm]{../figs/bar.pdf}}\end{tabular}
+\caption{Optimised design: von Mises stress on the deformed mesh at the highest beam stress. Same scale and view as Fig.~\ref{fig:s0}.}\label{fig:s1}\end{figure}
+\begin{figure}[!htb]\centering\begin{tabular}{@{}c@{\hspace{6mm}}c@{}}\includegraphics[width=.44\linewidth]{../figs/raw/root_start.png}&\includegraphics[width=.44\linewidth]{../figs/raw/root_optimum.png}\\ \small(a) Starting design&\small(b) Optimised design\end{tabular}
+\caption{Root of the latch at the highest beam stress. Colours as in Figs.~\ref{fig:s0} and~\ref{fig:s1}.}\label{fig:root}\end{figure}
+
+\FloatBarrier
+\subsection{Mating cycle}
+Figure~\ref{fig:seq} shows four moments of the cycle for the optimised design and Fig.~\ref{fig:curves} the forces. The insertion force rises until the catch reaches the hook edge, then falls to the friction force on top of the hook. The force becomes negative when the hook snaps in, because the return face pulls the catch home. The highest beam stress occurs while the catch rides on top of the hook, not at the peak force.
+
+\begin{figure}[!htb]\centering\setlength{\tabcolsep}{2pt}\begin{tabular}{@{}cc@{}}
+\includegraphics[width=.455\linewidth]{../figs/raw/contact_optimum.png}&\includegraphics[width=.455\linewidth]{../figs/raw/insert_optimum.png}\\ \small(a) First contact&\small(b) Peak insertion force\\[3pt]
+\includegraphics[width=.455\linewidth]{../figs/raw/seated_optimum.png}&\includegraphics[width=.455\linewidth]{../figs/raw/pull_optimum.png}\\ \small(c) Mated, latch free of stress&\small(d) Peak pull-out force\end{tabular}
+\caption{Mating cycle of the optimised design. Colours as in Fig.~\ref{fig:s1}.}\label{fig:seq}\end{figure}
+\begin{figure}[!htb]\centering\includegraphics[width=\linewidth]{../figs/curves.pdf}
+\caption{3D results over the catch travel. (a) Axial force on the catch, positive when it resists insertion. (b) Largest von Mises stress in the beam during insertion. The dashed line is the yield stress of a typical unfilled PBT~\cite{basf}.}\label{fig:curves}\end{figure}
+
+\FloatBarrier
+\subsection{Sensitivity to tolerances and friction}
+Figure~\ref{fig:sens}a shows how the optimised design reacts to small changes. The root thickness is the most important dimension. An increase of 0.08\,mm changes the strain by $+6$\,\%, the insertion force by $+17$\,\% and the pull-out force by $+16$\,\%. The return angle acts mainly on the pull-out force, and the lead-in angle only on the insertion force. These two angles can therefore be used to tune the forces at almost constant strain.
+
+Friction changes both forces but hardly the strain. Between friction coefficients of 0.15 and 0.35 the insertion force of the optimised design goes from 4.1 to 6.5\,N and the pull-out force from 4.8 to 6.7\,N (Fig.~\ref{fig:sens}b). The optimised design has the lower insertion force and the higher pull-out force over the whole range, so the improvement does not depend on the friction value.
+
+\begin{figure}[!htb]\centering\includegraphics[width=\linewidth]{../figs/sensitivity.pdf}
+\caption{(a) Effect of each shape variable on the optimised design, for an increase of 10\,\% of its range (central difference of two finite element runs). (b) Effect of friction on the peak forces.}\label{fig:sens}\end{figure}
+
+\FloatBarrier
+\section{Recommendations}
+\begin{itemize}
+\item \textbf{Shape.} Use a beam that tapers from 1.35\,mm at the root to 0.54\,mm at the hook, a root fillet of 0.8\,mm, a lead-in angle of $26^\circ$ and a return angle of $65^\circ$.
+\item \textbf{Tolerance.} Put the tightest tolerance on the root thickness. It has the largest effect on strain and forces.
+\item \textbf{More holding force.} Read the required strain from Fig.~\ref{fig:hist}b and increase $h_0$. Do not make the return face steeper than $65^\circ$ without a release feature.
+\item \textbf{Lower mating force.} Reduce the lead-in angle if the connector has room for a longer hook. The strain does not change.
+\item \textbf{Repeated mating.} The design guide~\cite{bayer} allows about 60\,\% of the single-use strain for frequent mating. The optimised design uses 45\,\% of the yield strain of 3.5\,\%~\cite{basf}, the starting design 74\,\%. The allowable strain of the chosen grade has to come from its supplier.
+\end{itemize}
+
+\section{Limits of the study}
+\begin{itemize}
+\item The material is linear elastic. Real PBT softens before yield, so the forces and stresses of the starting design are upper estimates. Forces and stresses scale with $E$, the strain does not. With $E=2200$\,MPa from the data sheet~\cite{basf} the largest stresses are 61 and 36\,MPa, so the starting design still exceeds the yield stress and the optimised design does not. A final design needs the measured stress-strain curve at the service temperature and mating speed.
+\item The catch and the housing behind the wall are rigid. Stress relaxation, moisture, glass fibres, weld lines and repeated mating are not included.
+\item The results are not compared with a test. The next step is a push and pull test on moulded or machined latches of both designs.
+\end{itemize}
+
+\section{Conclusion}
+A verified finite element model of the full mating cycle was combined with Kriging-based optimisation. At the same pull-out force, beam length, width and hook length, the optimised latch has 40\,\% less strain and 19\,\% less insertion force than the starting design. The gain comes from the taper, the larger root fillet and a better split of the hook length between lead-in and return face. The trade-off curve gives the lowest strain for other holding forces, so it can be used directly to size a latch of this type.
+
+\enlargethispage{8mm}{\footnotesize\begin{thebibliography}{9}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\baselineskip}{9.4pt}
+\bibitem{jones} D. R. Jones, M. Schonlau, W. J. Welch. Efficient global optimization of expensive black-box functions. \emph{Journal of Global Optimization} 13 (1998) 455--492. \href{https://doi.org/10.1023/A:1008306431147}{doi:10.1023/A:1008306431147}
+\bibitem{ginsbourger} D. Ginsbourger, R. Le Riche, L. Carraro. Kriging is well-suited to parallelize optimization. In: \emph{Computational Intelligence in Expensive Optimization Problems}, Springer (2010) 131--162. \href{https://doi.org/10.1007/978-3-642-10701-6_6}{doi:10.1007/978-3-642-10701-6\_6}
+\bibitem{mckay} M. D. McKay, R. J. Beckman, W. J. Conover. A comparison of three methods for selecting values of input variables in the analysis of output from a computer code. \emph{Technometrics} 21 (1979) 239--245. \href{https://doi.org/10.1080/00401706.1979.10489755}{doi:10.1080/00401706.1979.10489755}
+\bibitem{roache} P. J. Roache. Perspective: a method for uniform reporting of grid refinement studies. \emph{Journal of Fluids Engineering} 116 (1994) 405--413. \href{https://doi.org/10.1115/1.2910291}{doi:10.1115/1.2910291}
+\bibitem{bayer} Bayer MaterialScience. \emph{Snap-Fit Joints for Plastics: A Design Guide}.
+\bibitem{basf} BASF. Ultradur B 4520 High Speed, product information: tensile modulus 2200\,MPa, yield stress 53\,MPa, yield strain 3.5\,\% (ISO 527).
+\end{thebibliography}}
+\end{document}
